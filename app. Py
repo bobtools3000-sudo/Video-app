@@ -1,0 +1,38 @@
+import streamlit as st
+import replicate
+import os
+
+# إعداد مفتاح الـ API (ضعه هنا ليعمل التطبيق تلقائياً)
+os.environ[""] = "r8_BhWJYaeYXi7wHs6byySidMAdgcvGMVE3MVPMW"
+r8_BhWJYaeYXi7wHs6byySidMAdgcvGMVE3MVPMW
+st.set_page_config(page_title="محول الصور لفيديو", layout="centered")
+
+st.title("🎥 محول الصور إلى فيديو")
+st.write("ارفع صورتك واكتب الوصف، وسيقوم الذكاء الاصطناعي بإنشاء الفيديو.")
+
+# 1. رفع الصورة
+uploaded_file = st.file_uploader("اختر صورة...", type=["jpg", "png", "jpeg"])
+
+# 2. كتابة الوصف
+prompt = st.text_area("اكتب الوصف (ماذا تريد أن يحدث في الفيديو؟)")
+
+# 3. زر التنفيذ
+if st.button("تحويل الآن"):
+    if uploaded_file is not None and prompt:
+        with st.spinner('جاري المعالجة... قد يستغرق الأمر بعض الوقت.'):
+            try:
+                # الربط بمحرك تحويل الصور لفيديو (Stable Video Diffusion)
+                output = replicate.run(
+                    "stability-ai/stable-video-diffusion:3f045789...",
+                    input={
+                        "input_image": uploaded_file,
+                        "prompt": prompt,
+                        "video_length": "120s"
+                    }
+                )
+                st.video(output)
+                st.success("تم إنتاج الفيديو بنجاح!")
+            except Exception as e:
+                st.error(f"حدث خطأ: {e}")
+    else:
+        st.warning("يرجى رفع صورة وكتابة وصف أولاً.")
